@@ -20,15 +20,15 @@ def register():
     if not User.query.filter_by(email=data['email']).first():
         db.session.add(user)
         db.session.commit()
-        return "Registration successfull for ",data['role'],200
+        return jsonify({'message':f"Registration successfull for {user.role}"}),200
     else:
-        return "User with this email already exists",400
+        return jsonify({'message':'User with this email already exists'}),400
     
 @app.route('/api/login',methods=['POST'])
 def login():
     data = request.get_json()
     el = User.query.filter_by(email=data['email']).first()
-    if el and check_password_hash(el.password,data['password'],):
+    if el and check_password_hash(el.password,data['password']):
         access_token = create_access_token(identity=data['email'])
         return jsonify({'data':{'username':el.username,'email':el.email,'access_token':access_token},'message':'Login successful','role':el.role})
     else:

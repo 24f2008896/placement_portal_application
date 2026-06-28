@@ -20,8 +20,17 @@ export default{
       is_logged_in:false,
     }
   },
+  created(){
+    this.checkAdminToken()
+  },
   methods:{
-
+    checkAdminToken(){
+      const token =  localStorage.getItem('access_token')
+      const role = localStorage.getItem('user_role')
+      if (token && role === 'admin'){
+        this.is_logged_in=true
+      }
+    }
   }
 }
 </script>

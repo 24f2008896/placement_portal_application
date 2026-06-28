@@ -11,10 +11,11 @@
     </div>
     <div>
       <label for="password">Password</label>
-      <input type="password" name="password" id="password">
+      <input type="password" name="password" id="password" v-model="form.password">
     </div>
     <button type="submit">Register</button>
   </form>
+  
 </div>
 </template>
 
