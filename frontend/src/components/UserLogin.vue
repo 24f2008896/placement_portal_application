@@ -44,9 +44,8 @@ export default{
       try{
         const response = await axios.post('http://127.0.0.1:5000/api/login',this.form)
         const token = response.data.data.access_token
-        const role = response.data.role
         localStorage.setItem('access_token',token)
-        localStorage.setItem('user_role',role)
+        localStorage.setItem('role',response.data.role)
         console.log("Login Response: ",response)
         this.$emit("LoggedIn")
       }catch(error){

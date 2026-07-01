@@ -4,16 +4,18 @@
 <UserLogin role="admin" @LoggedIn="is_logged_in=!is_logged_in"/>
 </div>
 <div v-else>
-<h1>Welcome to admin dashboard</h1>
+<AdminDashboard></AdminDashboard>
 </div>
 </template>
 
 <script>
 import UserLogin from '@/components/UserLogin.vue';
+import AdminDashboard from '@/components/AdminDashboard.vue';
 export default{
   name:'AdminView',
   components:{
     UserLogin,
+    AdminDashboard,
   },
   data(){
     return{

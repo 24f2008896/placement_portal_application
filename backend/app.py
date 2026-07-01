@@ -3,7 +3,9 @@ from flask_jwt_extended import JWTManager,jwt_required,get_jwt_identity,create_a
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import *
-from routes import AdminRoutes,CompanyRoutes,StudentRoutes
+from routes.AdminRoutes import Admin
+from routes.CompanyRoutes import Company
+from routes.StudentRoutes import Student
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///placement_portal.db'
@@ -29,11 +31,14 @@ def login():
     data = request.get_json()
     el = User.query.filter_by(email=data['email']).first()
     if el and check_password_hash(el.password,data['password']):
-        access_token = create_access_token(identity=data['email'])
+        access_token = create_access_token(identity=data['email'],additional_claims={'role':el.role})
         return jsonify({'data':{'username':el.username,'email':el.email,'access_token':access_token},'message':'Login successful','role':el.role})
     else:
         return jsonify({'message':'Incorrect email or password'}),401
 
+Admin(app)
+Company(app)
+Student(app)
 
 if __name__=='__main__':
     with app.app_context():
