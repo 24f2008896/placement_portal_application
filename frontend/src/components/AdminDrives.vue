@@ -48,7 +48,7 @@ export default{
   methods:{
     async get_drives(){
       const token = localStorage.getItem('access_token')
-      const resp = await axios.post('http://127.0.0.1:5000/api/admin/drives/get',{
+      const resp = await axios.get('http://127.0.0.1:5000/api/admin/drives/get',{
         headers:{
           Authorization:`Bearer ${token}`
         }}

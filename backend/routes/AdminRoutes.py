@@ -2,7 +2,7 @@ from models import *
 from flask import jsonify, request
 from flask_jwt_extended import jwt_required,get_jwt
 
-def Admin(app):
+def AdminRoutes(app):
     @app.route('/api/admin/students/get',methods=['GET'])
     @jwt_required()
     def get_students():
@@ -14,6 +14,7 @@ def Admin(app):
             d={
                 'student_id':student.student_id,
                 'student_name':student.student_name,
+                'student_email':student.student_email,
                 'department':student.department,
                 'cgpa':student.cgpa,
                 'year_of_graduation':student.year_of_graduation,
@@ -33,6 +34,7 @@ def Admin(app):
             d={
                 'company_id':company.company_id,
                 'company_name':company.company_name,
+                'company_email':company.company_email,
                 'hr_contact':company.hr_contact,
                 'website':company.website,
                 'company_status':company.company_status

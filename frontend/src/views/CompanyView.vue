@@ -1,48 +1,90 @@
 <template>
 <div>
+
 <div v-if="isLoggedIn">
+  <button @click="logout">LogOut</button>
 <h1>Welcome to Company's Dashboard</h1>
+<div v-if="!profile">
+  <h3>Company profile registration is mandatory to continue forward</h3>
+  <CompanyProfile @profile-completed="checkProfile"></CompanyProfile>
+</div>
+<div v-else>
+  <nav>
+    <button @click="activeTab='drives'">Create Placement Drives</button>
+    <button @click="activeTab='applications'">View Applications</button>
+    <button @click="activeTab='interviews'">Do Interviews</button>
+  </nav>
+  <main>
+    <CompanyApplications v-if="activeTab=='applications'"></CompanyApplications>
+    <CompanyDrives v-if="activeTab=='drives'"></CompanyDrives>
+    <CompanyInterviews v-if="activeTab=='interviews'"></CompanyInterviews>
+  </main>
+</div>
 </div>
 <div v-else-if="!isLoggedIn&&!isRegistered">
   <h1>Company Registration</h1>
-  <UserRegister role="company" @registered="isRegistered=!isRegistered"></UserRegister>
-  <button @click="isRegistered=true">Go to Login</button>
+  <UserRegister role="company" @registered="isRegistered=true"></UserRegister>
+  <button @click="isRegistered=true" >Go to Login</button>
 </div>
 <div v-else>
   <h1>Company Login</h1>
-  <UserLogin role="company" @LoggedIn="isLoggedIn=!isLoggedIn"></UserLogin>
+  <UserLogin role="company" @LoggedIn="checkProfile"></UserLogin>
   <button @click="isRegistered=!isRegistered">Go to Register</button>
 </div>
 </div>
 </template>
 
 <script>
+import CompanyApplications from '@/components/CompanyApplications.vue';
+import CompanyDrives from '@/components/CompanyDrives.vue';
+import CompanyInterviews from '@/components/CompanyInterviews.vue';
+import CompanyProfile from '@/components/CompanyProfile.vue';
 import UserLogin from '@/components/UserLogin.vue';
 import UserRegister from '@/components/UserRegister.vue';
-
+import { jwtDecode } from 'jwt-decode';
 export default{
   name:'CompanyView',
   components:{
     UserLogin,
-    UserRegister
+    UserRegister,
+    CompanyProfile,
+    CompanyApplications,
+    CompanyDrives,
+    CompanyInterviews
   },
   data(){
     return {
       isLoggedIn:false,
-      isRegistered:false
+      isRegistered:false,
+      profile:false,
+      activeTab:'applications'
     }
   },
-  created(){
-    this.checkLogin()
+  mounted(){
+    this.checkProfile()
   },
   methods:{
-    checkLogin(){
+    checkProfile(){
       const token = localStorage.getItem('access_token')
-      const role = localStorage.getItem('user_role')
-      if (token && role === 'company'){
-        this.isLoggedIn=true
+      if (token){
+        const claims = jwtDecode(token)
+        const role = claims.role
+        if (role==='company'){
+          this.isLoggedIn=true
+        }
+      }
+      if (token){
+        const claims = jwtDecode(token)
+        const prof = claims.profile
+        if (prof === 'created'){
+          this.profile=true
+        }
       }
     },
+    logout(){
+      localStorage.removeItem('access_token')
+      this.isLoggedIn=false
+    }
   }
 }
 </script>

@@ -2,10 +2,6 @@
 <div>
   <form @submit.prevent="handleLogin">
     <div>
-      <label for="username">Username</label>
-      <input type="text" name="username" id="username" v-model="form.username">
-    </div>
-    <div>
       <label for="email">Email</label>
       <input type="email" name="email" id="email" v-model="form.email">
     </div>
@@ -32,7 +28,6 @@ export default{
   data(){
     return{
       form:{
-        username:'',
         email:'',
         password:'',
         role: this.role
@@ -45,7 +40,6 @@ export default{
         const response = await axios.post('http://127.0.0.1:5000/api/login',this.form)
         const token = response.data.data.access_token
         localStorage.setItem('access_token',token)
-        localStorage.setItem('role',response.data.role)
         console.log("Login Response: ",response)
         this.$emit("LoggedIn")
       }catch(error){

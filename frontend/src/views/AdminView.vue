@@ -11,6 +11,7 @@
 <script>
 import UserLogin from '@/components/UserLogin.vue';
 import AdminDashboard from '@/components/AdminDashboard.vue';
+import { jwtDecode } from 'jwt-decode';
 export default{
   name:'AdminView',
   components:{
@@ -28,9 +29,12 @@ export default{
   methods:{
     checkAdminToken(){
       const token =  localStorage.getItem('access_token')
-      const role = localStorage.getItem('user_role')
-      if (token && role === 'admin'){
-        this.is_logged_in=true
+      if(token){
+        const claims = jwtDecode(token)
+        const role = claims.role
+        if (role==='admin'){
+          this.is_logged_in=true
+        }
       }
     }
   }

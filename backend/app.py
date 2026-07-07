@@ -3,9 +3,9 @@ from flask_jwt_extended import JWTManager,jwt_required,get_jwt_identity,create_a
 from flask_cors import CORS
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import *
-from routes.AdminRoutes import Admin
-from routes.CompanyRoutes import Company
-from routes.StudentRoutes import Student
+from routes.AdminRoutes import AdminRoutes
+from routes.CompanyRoutes import CompanyRoutes
+from routes.StudentRoutes import StudentRoutes
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///placement_portal.db'
@@ -31,22 +31,21 @@ def login():
     data = request.get_json()
     el = User.query.filter_by(email=data['email']).first()
     if el and check_password_hash(el.password,data['password']):
-        access_token = create_access_token(identity=data['email'],additional_claims={'role':el.role})
-        return jsonify({'data':{'username':el.username,'email':el.email,'access_token':access_token},'message':'Login successful','role':el.role})
+        access_token = create_access_token(identity=data['email'],additional_claims={'role':el.role,'profile':el.profile_status})
+        return jsonify({'data':{'username':el.username,'email':el.email,'access_token':access_token},'message':'Login successful'})
     else:
         return jsonify({'message':'Incorrect email or password'}),401
 
-Admin(app)
-Company(app)
-Student(app)
+AdminRoutes(app)
+CompanyRoutes(app)
+StudentRoutes(app)
 
 if __name__=='__main__':
     with app.app_context():
-        db.drop_all()
         db.create_all()
         admin = User.query.filter_by(role='admin').first()
         if not admin:
-            admin = User(username='admin',email='admin@gmail.com',password= generate_password_hash('123456'),role='admin')
+            admin = User(username='admin',email='admin@gmail.com',password= generate_password_hash('123456'),role='admin',profile_status='created')
             db.session.add(admin)
             db.session.commit()
     app.run(debug=True)

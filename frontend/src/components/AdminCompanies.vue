@@ -5,6 +5,7 @@
         <tr>
         <th>Company ID</th>
         <th>Company Name</th>
+        <th>Company Email</th>
         <th>HR Contact</th>
         <th>Website</th>
         <th>Company Status</th>
@@ -14,6 +15,7 @@
       <tr v-for="company in data" :key="company.company_id">
         <td> {{ company.company_id }}</td>
         <td> {{ company.company_name }}</td>
+        <td>{{ company.company_email }}</td>
         <td> {{ company.hr_contact }}</td>
         <td> {{ company.website}}</td>
         <td> {{ company.company_status }}</td>
@@ -38,7 +40,7 @@ export default{
   methods:{
     async get_company(){
       const token = localStorage.getItem('access_token')
-      const resp = await axios.post('http://127.0.0.1:5000/api/admin/companies/get',{
+      const resp = await axios.get('http://127.0.0.1:5000/api/admin/companies/get',{
         headers:{
           Authorization:`Bearer ${token}`
         }}

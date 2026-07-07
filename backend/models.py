@@ -7,10 +7,12 @@ class User(db.Model):
     email = db.Column(db.String(100),unique=True,nullable=False)
     password = db.Column(db.String(255),nullable=False)
     role = db.Column(db.String(40),nullable=False)
+    profile_status = db.Column(db.String(40),nullable=False,default='not_created')
 
 class Company(db.Model):
     company_id=db.Column(db.Integer,primary_key=True)
     company_name = db.Column(db.String(80),unique=True,nullable=False)
+    company_email = db.Column(db.String(100),db.ForeignKey('user.email'))
     hr_contact = db.Column(db.Integer,unique=True,nullable=False)
     website = db.Column(db.String(80),unique=True,nullable=False)
     company_status = db.Column(db.String(40),nullable=False,default='not_approved')
@@ -18,9 +20,10 @@ class Company(db.Model):
 class Student(db.Model):
     student_id = db.Column(db.Integer,primary_key=True)
     student_name = db.Column(db.String(80),nullable=False,unique=True)
+    student_email = db.Column(db.String(100),db.ForeignKey('user.email'))
     department=db.Column(db.String(100),nullable=False)
     cgpa = db.Column(db.Float,nullable=False)
-    year_of_graduation=db.Column(db.String(20),nullable=False)
+    year_of_graduation=db.Column(db.Integer,nullable=False)
     student_status = db.Column(db.String(40),nullable=False,default='active')
 
 class PlacementDrive(db.Model):
@@ -31,7 +34,7 @@ class PlacementDrive(db.Model):
     job_location = db.Column(db.String(80),nullable=False)
     branch = db.Column(db.String(100),nullable=False)
     required_cgpa = db.Column(db.Float)
-    required_graduation_year = db.Column(db.String(40),nullable=False)
+    required_graduation_year = db.Column(db.Integer,nullable=False)
     application_deadline = db.Column(db.Date,nullable=False)
     drive_status = db.Column(db.String(40),nullable=False,default='pending')
     company = db.relationship('Company',backref='placement_drives')
