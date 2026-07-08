@@ -13,6 +13,7 @@
         <th>Required Year of Graduation</th>
         <th>Application Deadline</th>
         <th>Placement Drive Status</th>
+        <th>Update Status</th>
         </tr>
       </thead>
       <tbody>
@@ -27,6 +28,7 @@
         <td>{{ drive.required_graduation_year }}</td>
         <td>{{ drive.application_deadline }}</td>
         <td>{{ drive.drive_status }}</td>
+        <td><button @click="update_drive(drive.drive_id)">Approve</button></td>
       </tr>
       </tbody>
 
@@ -54,6 +56,15 @@ export default{
         }}
         )
         this.data = resp.data
+    },
+    async update_drive(d_id){
+      const token = localStorage.getItem('access_token')
+      await axios.put(`http://127.0.0.1:5000/api/admin/update/drive/${d_id}`,{},{
+        headers:{
+          Authorization:`Bearer ${token}`
+        }
+      })
+      this.get_drives()
     }
 
   }

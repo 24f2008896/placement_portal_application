@@ -10,7 +10,7 @@
 </div>
 <div v-else>
   <nav>
-    <button @click="activeTab='drives'">Create Placement Drives</button>
+    <button @click="activeTab='drives'">Placement Drives</button>
     <button @click="activeTab='applications'">View Applications</button>
     <button @click="activeTab='interviews'">Do Interviews</button>
   </nav>

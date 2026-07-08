@@ -5,6 +5,8 @@
       <button @click="activeTab='view'">View Placement Drives</button>
     </nav>
     <main>
+      <div v-if="successMessage">{{ successMessage }}</div>
+      <div v-if="errorMessage">{{ errorMessage }}</div>
       <div v-if="activeTab=='create'">
         <h3>You can only create placement drives once you are approved by the admin</h3>
         <form @submit.prevent="create_drive">
@@ -26,7 +28,7 @@
           </div>
           <div>
             <label for="cgpa">Required CGPA</label>
-            <input type="number" min="0" max="10" id="cgpa" v-model="form.cgpa">
+            <input type="number" step="0.01" min="0" max="10" id="cgpa" v-model="form.cgpa">
           </div>
           <div>
             <label for="yog">Year of Graduation</label>
@@ -36,6 +38,7 @@
             <label for="deadline">Application Deadline</label>
             <input type="date" id="deadline" v-model="form.deadline" required>
           </div>
+          <button type="submit">Create Placement Drive</button>
         </form>
       </div>
       <div v-else>
@@ -80,10 +83,12 @@ export default{
   data(){
     return {
       activeTab:'view',
+      successMessage:'',
+      errorMessage:'',
       data:[],
       form:{
         title:'',
-        decr:'',
+        descr:'',
         loc:'',
         branch:'',
         cgpa:'',
@@ -104,9 +109,11 @@ export default{
             Authorization:`Bearer ${token}`
           }
         })
+        this.successMessage = resp.data.message
         console.log('Drive creation successful ', resp)
+        this.activeTab = 'view'
       }catch(error){
-        console.log(error)
+        this.errorMessage = error.response.data.message
       }
     },
     async check_drive(){
@@ -119,7 +126,7 @@ export default{
         })
         this.data = resp.data
       }catch(error){
-        console.log(error)
+        this.errorMessage = error.response.data.message
       }
     }
   }

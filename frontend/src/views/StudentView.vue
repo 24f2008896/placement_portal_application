@@ -53,7 +53,7 @@ export default{
       isLoggedIn:false,
       isRegistered:false,
       profile:false,
-      activeTab:'view'
+      activeTab:'view',
     }
   },
   mounted(){

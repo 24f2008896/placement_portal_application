@@ -9,6 +9,7 @@
         <th>HR Contact</th>
         <th>Website</th>
         <th>Company Status</th>
+        <th>Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -19,6 +20,8 @@
         <td> {{ company.hr_contact }}</td>
         <td> {{ company.website}}</td>
         <td> {{ company.company_status }}</td>
+        <td><button @click="approve(company.company_id)">Approve</button>
+        <button @click="blacklist(company.company_id)">Blacklist</button></td>
       </tr>
       </tbody>
 
@@ -46,8 +49,33 @@ export default{
         }}
         )
         this.data = resp.data
+    },
+    async approve(c_id){
+      try{
+        const token = localStorage.getItem('access_token')
+        await axios.put(`http://127.0.0.1:5000/api/admin/update/company_status/${c_id}/approve`,{},{
+          headers:{
+            Authorization:`Bearer ${token}`
+          }
+        })
+        this.get_company()
+      }catch(error){
+        console.log(error)
+      }
+    },
+    async blacklist(c_id){
+      try{
+        const token = localStorage.getItem('access_token')
+        await axios.put(`http://127.0.0.1:5000/api/admin/update/company_status/${c_id}/blacklist`,{},{
+          headers:{
+            Authorization:`Bearer ${token}`
+          }
+        })
+        this.get_company()
+      }catch(error){
+        console.log(error)
+      }
     }
-
   }
 }
 </script>

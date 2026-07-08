@@ -10,6 +10,7 @@
         <th>CGPA</th>
         <th>Year Of Graduation</th>
         <th>Student status</th>
+        <th>Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -21,6 +22,7 @@
         <td> {{ student.cgpa }}</td>
         <td> {{ student.year_of_graduation }}</td>
         <td> {{ student.student_status }}</td>
+        <td><button @click="blacklist(student.student_id)">Blacklist</button></td>
       </tr>
       </tbody>
 
@@ -48,6 +50,15 @@ export default{
         }}
         )
         this.data = resp.data
+    },
+    async blacklist(s_id){
+      const token = localStorage.getItem('access_token')
+      await axios.put(`http://127.0.0.1:5000/api/admin/update/student/${s_id}`,{},{
+        headers:{
+          Authorization:`Bearer ${token}`
+        }
+      })
+      this.get_students()
     }
 
   }

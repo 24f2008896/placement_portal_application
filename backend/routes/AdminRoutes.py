@@ -7,7 +7,7 @@ def AdminRoutes(app):
     @jwt_required()
     def get_students():
         if get_jwt().get('role')!='admin':
-            return jsonify({'message':'Admin access required'}),400
+            return jsonify({'message':'Admin access required'}),403
         students = Student.query.all()
         data=[]
         for student in students:
@@ -27,7 +27,7 @@ def AdminRoutes(app):
     @jwt_required()
     def get_comapnies():
         if get_jwt().get('role')!='admin':
-            return jsonify({'message':'Admin access required'}),400
+            return jsonify({'message':'Admin access required'}),403
         companies = Company.query.all()
         data=[]
         for company in companies:
@@ -46,7 +46,7 @@ def AdminRoutes(app):
     @jwt_required()
     def get_drives():
         if get_jwt().get('role')!='admin':
-            return jsonify({'message':'Admin access required'}),400
+            return jsonify({'message':'Admin access required'}),403
         drives=PlacementDrive.query.all()
         data=[]
         for drive in drives:
@@ -65,29 +65,17 @@ def AdminRoutes(app):
             data.append(d)
         return jsonify(data),200
     
-    @app.route('/api/admin/update/company/<int:c_id>',methods=['PUT'])
-    @jwt_required()
-    def update_company(c_id):
-        if get_jwt().get('role')!='admin':
-            return jsonify({'message':'Admin access required'}),400
-        company = Company.query.filter(company_id=c_id).first()
-        if not company:
-            return jsonify({'message':'Company not found'}),400
-        data = request.get_json()
-        company.company_status=data.get('company_status',company.company_status)
-        db.session.commit()
-        return jsonify({'message':'Company status updated successfully'}),200
     
     @app.route('/api/admin/update/student/<int:s_id>',methods=['PUT'])
     @jwt_required()
     def update_student(s_id):
         if get_jwt().get('role')!='admin':
-            return jsonify({'message':'Admin access required'}),400
+            return jsonify({'message':'Admin access required'}),403
         student = Student.query.filter_by(student_id=s_id).first()
         if not student:
-            return jsonify({'message':'Student not found'}),400
+            return jsonify({'message':'Student not found'}),404
         data=request.get_json()
-        student.student_status=data.get('student_status',student.student_status)
+        student.student_status='blacklisted'
         db.session.commit()
         return jsonify({'message':'Student status updated successfully'}),200
     
@@ -95,12 +83,11 @@ def AdminRoutes(app):
     @jwt_required()
     def update_drive(d_id):
         if get_jwt().get('role')!='admin':
-            return jsonify({'message':'Admin access required'}),400
-        drive = PlacementDrive.query.filter_by(drive_id=d_id).first()
+            return jsonify({'message':'Admin access required'}),403
+        drive = PlacementDrive.query.get(d_id)
         if not drive:
-            return jsonify({'message':'Placement Drive not found'}),400
-        data=request.get_json()
-        drive.drive_status=data.get('drive_status',drive.drive_status).first()
+            return jsonify({'message':'Placement Drive not found'}),404
+        drive.drive_status='approved'
         db.session.commit()
         return jsonify({'message':'Placement Drive status updated successfully'}),200
     
@@ -108,7 +95,7 @@ def AdminRoutes(app):
     @jwt_required()
     def search_student(s_name):
         if get_jwt().get('role')!='admin':
-            return jsonify({'message':'Admin access required'}),400
+            return jsonify({'message':'Admin access required'}),403
         students=Student.query.filter(Student.student_name.like(f"%{s_name}%")).all()
         data=[]
         for student in students:
@@ -127,7 +114,7 @@ def AdminRoutes(app):
     @jwt_required()
     def search_company(c_name):
         if get_jwt().get('role')!='admin':
-            return jsonify({'message':'Admin access required'}),400
+            return jsonify({'message':'Admin access required'}),403
         companies = Company.query.filter(Company.company_name.like(f"%{c_name}%")).all()
         data=[]
         for company in companies:
@@ -141,3 +128,22 @@ def AdminRoutes(app):
             data.append(d)
         return jsonify(data),200
     
+    @app.route('/api/admin/update/company_status/<int:c_id>/approve',methods=['PUT'])
+    @jwt_required()
+    def approve_company_status(c_id):
+        if get_jwt().get('role')!='admin':
+            return jsonify({'message':'Admin access required'}),403
+        comp = Company.query.get(c_id)
+        comp.company_status='approved'
+        db.session.commit()
+        return jsonify({'message':'Company Approved'}),200
+    
+    @app.route('/api/admin/update/company_status/<int:c_id>/blacklist',methods=['PUT'])
+    @jwt_required()
+    def blacklist_company(c_id):
+        if get_jwt().get('role')!='admin':
+            return jsonify({'message':'Admin access required'}),403
+        comp = Company.query.get(c_id)
+        comp.company_status='blacklisted'
+        db.session.commit()
+        return jsonify({'message':'Company Blacklisted'}),200
