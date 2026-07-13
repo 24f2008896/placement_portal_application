@@ -4,21 +4,30 @@
 <div v-if="isLoggedIn">
   <button @click="logout">LogOut</button>
 <h1>Welcome to Company's Dashboard</h1>
-<div v-if="!profile">
+<div v-if="profile==='not_created'">
   <h3>Company profile registration is mandatory to continue forward</h3>
   <CompanyProfile @profile-completed="checkProfile"></CompanyProfile>
 </div>
+<div v-else-if="profile==='created'">
+<h2>Wait for Admin's Approval to continue to your dashboard</h2>
+</div>
+<div v-else-if="profile==='blacklisted'">
+  <h2>Your account has been blacklisted. Contact Admin -> admin@gmail.com</h2>
+</div>
+<div v-else-if="profile==='rejected'">
+  <h2>Your account has been rejected</h2>
+</div>
 <div v-else>
-  <nav>
-    <button @click="activeTab='drives'">Placement Drives</button>
-    <button @click="activeTab='applications'">View Applications</button>
-    <button @click="activeTab='interviews'">Do Interviews</button>
-  </nav>
-  <main>
-    <CompanyApplications v-if="activeTab=='applications'"></CompanyApplications>
-    <CompanyDrives v-if="activeTab=='drives'"></CompanyDrives>
-    <CompanyInterviews v-if="activeTab=='interviews'"></CompanyInterviews>
-  </main>
+<nav>
+  <button @click="activeTab='drives'">Placement Drives</button>
+  <button @click="activeTab='applications'">View Applications</button>
+  <button @click="activeTab='interviews'">Do Interviews</button>
+</nav>
+<main>
+  <CompanyApplications v-if="activeTab=='applications'"></CompanyApplications>
+  <CompanyDrives v-if="activeTab=='drives'"></CompanyDrives>
+  <CompanyInterviews v-if="activeTab=='interviews'"></CompanyInterviews>
+</main>
 </div>
 </div>
 <div v-else-if="!isLoggedIn&&!isRegistered">
@@ -42,6 +51,7 @@ import CompanyProfile from '@/components/CompanyProfile.vue';
 import UserLogin from '@/components/UserLogin.vue';
 import UserRegister from '@/components/UserRegister.vue';
 import { jwtDecode } from 'jwt-decode';
+
 export default{
   name:'CompanyView',
   components:{
@@ -76,9 +86,7 @@ export default{
       if (token){
         const claims = jwtDecode(token)
         const prof = claims.profile
-        if (prof === 'created'){
-          this.profile=true
-        }
+        this.profile=prof
       }
     },
     logout(){

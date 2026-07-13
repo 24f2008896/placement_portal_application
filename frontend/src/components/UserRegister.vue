@@ -1,5 +1,6 @@
 <template>
 <div>
+  <div v-if="errorMessage">{{ errorMessage }}</div>
   <form @submit.prevent="handleRegister">
     <div>
       <label for="username">Username</label>
@@ -15,7 +16,7 @@
     </div>
     <button type="submit">Register</button>
   </form>
-  
+
 </div>
 </template>
 
@@ -37,7 +38,8 @@ export default{
         email:'',
         password:'',
         role:this.role
-      }
+      },
+      errorMessage:''
     }
   },
   methods:{
@@ -46,6 +48,7 @@ export default{
         await axios.post('http://127.0.0.1:5000/api/register',this.form)
         this.$emit('registered')
       }catch(error){
+        this.errorMessage = error.response.data.message
         console.log('Registration failed: ',error)
       }
     }

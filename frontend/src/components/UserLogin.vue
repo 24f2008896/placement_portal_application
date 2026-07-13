@@ -1,5 +1,6 @@
 <template>
 <div>
+  <div v-if="errorMessage">{{ errorMessage }}</div>
   <form @submit.prevent="handleLogin">
     <div>
       <label for="email">Email</label>
@@ -16,6 +17,7 @@
 
 <script>
 import axios from 'axios';
+
 export default{
   name:'UserLogin',
   props:{
@@ -31,7 +33,8 @@ export default{
         email:'',
         password:'',
         role: this.role
-      }
+      },
+      errorMessage:''
     }
   },
   methods:{
@@ -43,6 +46,7 @@ export default{
         console.log("Login Response: ",response)
         this.$emit("LoggedIn")
       }catch(error){
+        this.errorMessage=error.response.data.message
         console.log("Login failed: ",error.response?.data)
       }
     }

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Report</title>
+</head>
+<body>
+    Hello Admin, Here is the monthly statistics
+    <p>Number of drives conducted: {{data[0]}}</p>
+    <p>Number of students applied: {{data[1]}} </p>
+    <p>Number of students selected: {{data[0]}} </p>
+    <hr>
+    Here is the report of all job applications upto this month 
+    {% for application in applications%}
+    <p>Student Name: {{application.student_name}}</p>
+    <p>Company Name: {{application.company_name}} </p>
+    <p>Job Position: {{application.job_position}}</p>
+    <p>Application Status: {{application.status}} </p>
+    <hr>
+    {% endfor %}
+    
+</body>
+</html>

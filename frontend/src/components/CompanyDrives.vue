@@ -1,5 +1,6 @@
 <template>
   <div>
+    <div v-if="errorMessage">{{ errorMessage }}</div>
     <nav>
       <button @click="activeTab='create'">Create Placement Drive</button>
       <button @click="activeTab='view'">View Placement Drives</button>
@@ -27,6 +28,14 @@
             <input type="text" id="branch" v-model="form.branch" required>
           </div>
           <div>
+            <label for="salary">Salary</label>
+            <input type="number" id="salary" v-model="form.salary" required>
+          </div>
+          <div>
+            <label for="skills">Skills Required</label>
+            <input type="text" id="skills" v-model="form.skills" required>
+          </div>
+          <div>
             <label for="cgpa">Required CGPA</label>
             <input type="number" step="0.01" min="0" max="10" id="cgpa" v-model="form.cgpa">
           </div>
@@ -50,6 +59,8 @@
             <th>Job Description</th>
             <th>Job Location</th>
             <th>Branch / Department</th>
+            <td>Salary</td>
+            <td>Skills Required</td>
             <th>Required CGPA(0.0 if no restrictions on cgpa)</th>
             <th>Required Year of Graduation</th>
             <th>Application Deadline</th>
@@ -63,10 +74,15 @@
         <td>{{ drive.job_description }}</td>
         <td>{{ drive.job_location }}</td>
         <td>{{ drive.branch }}</td>
+        <td>{{ drive.salary }}</td>
+        <td>{{ drive.required_skills }}</td>
         <td>{{ drive.required_cgpa }}</td>
         <td>{{ drive.required_graduation_year }}</td>
         <td>{{ drive.application_deadline }}</td>
         <td>{{ drive.drive_status }}</td>
+      </tr>
+      <tr v-if="data.length===0">
+        <td colspan="12" style="text-align: center; color: #888; padding: 15px;">No Placement Drives found</td>
       </tr>
       </tbody>
         </table>
@@ -91,6 +107,8 @@ export default{
         descr:'',
         loc:'',
         branch:'',
+        salary:'',
+        skills:'',
         cgpa:'',
         yog:'',
         deadline:''
@@ -111,7 +129,7 @@ export default{
         })
         this.successMessage = resp.data.message
         console.log('Drive creation successful ', resp)
-        this.activeTab = 'view'
+        this.$router.go(0)
       }catch(error){
         this.errorMessage = error.response.data.message
       }

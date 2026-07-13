@@ -26,7 +26,7 @@ const router = createRouter({
       path: '/student',
       name: 'Student',
       component: StudentView,
-    }
+    },
   ],
 })
 

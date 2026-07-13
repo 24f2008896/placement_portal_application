@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exported Report</title>
+</head>
+<body>
+    Hello {{name}}, 
+    Here is the report of all your job applications 
+    {% for application in applications%}
+    <p>Company Name: {{application.company_name}} </p>
+    <p>Job Position: {{application.job_position}}</p>
+    <p>Skills that were required :{{application.required_skills}}</p>
+    <p>Salary: {{application.salary}}</p>
+    <p>Application Status: {{application.application_status}} </p>
+    {% if application.application_status==='selected' %}
+    <p>Joining Date: {{application.joining_date}}</p>
+    {% endif %}
+    <hr>
+    {% endfor %}
+    <p>Total cost: {{total_cost}}</p>
+</body>
+</html>

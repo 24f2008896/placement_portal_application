@@ -4,19 +4,26 @@
 <div v-if="isLoggedIn">
   <button @click="logout">LogOut</button>
 <h1>Welcome to Student's Dashboard</h1>
-<div v-if="!profile">
+<div v-if="profile==='not_created'">
   <h3>Student profile registration is mandatory to continue forward</h3>
-  <StudentProfile @profile-completed="checkProfile"></StudentProfile>
+  <StudentProfile @profile-completed="checkProfile" :view=false ></StudentProfile>
 </div>
 <div v-else>
-  <nav>
+  <div v-if="profile==='blacklisted'">
+    <h2>You have been Blacklisted</h2>
+  </div>
+  <div v-else>
+    <nav>
     <button @click="activeTab='view'">View Placement Drives</button>
     <button @click="activeTab='apply'">Applied Placement Drives</button>
+    <button @click="activeTab='profile'">View Profile</button>
   </nav>
   <main>
     <StudentDrives v-if="activeTab=='view'"></StudentDrives>
-    <StudentApply v-if="activeTab=='apply'"></StudentApply>
+    <StudentApplications v-if="activeTab=='apply'"></StudentApplications>
+    <StudentProfile v-if="activeTab=='profile'" :view=true></StudentProfile>
   </main>
+  </div>
 </div>
 </div>
 <div v-else-if="!isLoggedIn&&!isRegistered">
@@ -33,7 +40,8 @@
 </template>
 
 <script>
-import StudentApply from '@/components/StudentApply.vue';
+
+import StudentApplications from '@/components/StudentApplications.vue';
 import StudentDrives from '@/components/StudentDrives.vue';
 import StudentProfile from '@/components/StudentProfile.vue';
 import UserLogin from '@/components/UserLogin.vue';
@@ -46,7 +54,7 @@ export default{
     UserRegister,
     StudentProfile,
     StudentDrives,
-    StudentApply
+    StudentApplications
   },
   data(){
     return {
@@ -68,9 +76,7 @@ export default{
         if (role==='student'){
           this.isLoggedIn=true
         const prof = claims.profile
-        if(prof === 'created'){
-          this.profile=true
-        }
+        this.profile=prof
         }
       }
     },
