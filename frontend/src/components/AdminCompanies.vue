@@ -89,7 +89,7 @@ export default {
         });
         this.get_company()
       } catch (error) {
-        this.errorMessage=error.response.data.message
+        this.errorMessage = error.response?.data?.message
         console.log(error);
       }
     },
@@ -111,7 +111,7 @@ export default {
         this.search_data = resp.data;
         this.isSearched = true;
       } catch (error) {
-        this.errorMessage=error.response.data.message
+        this.errorMessage = error.response?.data?.message
         console.log(error);
       }
     },

@@ -19,8 +19,6 @@
         <td>{{ appl.application_date }}</td>
         <td>{{ appl.application_status }}</td>
         <td>{{ appl.feedback }}</td>
-        <td v-if="appl.application_status=='selected'"></td>
-        <td v-else>Not Selected yet</td>
       </tr>
       <tr v-if="data.length===0">
         <td colspan="6" style="text-align: center; color: #888; padding: 15px;">No Placement Drives found</td>
@@ -67,7 +65,7 @@ export default{
         })
         alert('Check your email')
       }catch(error){
-        this.errorMessage=error.response.data.message
+        this.errorMessage = error.response?.data?.message
         console.log(error)
       }
     }

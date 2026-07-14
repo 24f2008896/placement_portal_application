@@ -121,15 +121,18 @@ def get_applications():
     applications = Application.query.all()
     data=[]
     for appl in applications:
-        d={
-            'application_id': appl.application_id,
-            'student_name':appl.student.student_name,
-            'company_name': appl.drive_id.company.company_name,
-            'application_date':appl.application_date,
-            'application_status':appl.application_status,
-            'feedback':appl.feedback
-        }
-        data.append(d)
+        drive = PlacementDrive.query.get(appl.drive_id)
+        if drive.drive_status=='approved':
+          d={
+              'application_id': appl.application_id,
+              'student_name':appl.student.student_name,
+              'company_name': drive.company.company_name,
+              'position':drive.job_title,
+              'application_date':appl.application_date,
+              'application_status':appl.application_status,
+              'feedback':appl.feedback
+          }
+          data.append(d)
     return jsonify(data),200
 
 
@@ -317,7 +320,8 @@ def company_get_drives():
 def company_get_applications():
     if get_jwt().get('role')!='company':
         return jsonify({'message':'Company Access required'}),403
-    c_id = get_jwt_identity()
+    email = get_jwt_identity()
+    c_id = Company.query.filter_by(company_email=email).first().company_id
     drives = PlacementDrive.query.filter_by(company_id=c_id).all()
     data=[]
     for drive in drives:
@@ -341,7 +345,8 @@ def company_get_applications():
 def company_get_interviews():
     if get_jwt().get('role')!='company':
         return jsonify({'message':'Company Access required'}),403
-    c_id = get_jwt_identity()
+    email = get_jwt_identity()
+    c_id = Company.query.filter_by(company_email=email).first().company_id
     drives = PlacementDrive.query.filter_by(company_id=c_id).all()
     data=[]
     for drive in drives:
@@ -353,7 +358,8 @@ def company_get_interviews():
                     'student_name':appl.student.student_name,
                     'application_date':appl.application_date,
                     'application_status':appl.application_status,
-                    'feedback':appl.feedback
+                    'feedback':appl.feedback,
+                    'student_email':appl.student.student_email
                 }
                 data.append(d)
     return jsonify(data),200
@@ -364,8 +370,10 @@ def update_application(a_id,s):
     if get_jwt().get('role')!='company':
         return jsonify({'message':'Company access required'}),403
     application = Application.query.get(a_id)
-    application.status=s
+    application.application_status=s
     drive = PlacementDrive.query.get(application.drive_id)
+    if s=='shortlisted':
+      application.feedback='You have been shortlisted'      
     if s=='selected':
         data = request.get_json()
         p = Placement(
@@ -373,19 +381,61 @@ def update_application(a_id,s):
             application_id = a_id,
             position = drive.job_title,
             salary = drive.salary,
-            joining_date = data['joining_date']
+            joining_date = datetime.strptime(data['joining_date'],'%Y-%m-%d').date()
         )
         application.feedback='You have been selected'
-        db.session.add(p),
+        db.session.add(p)
         db.session.commit()
     if s=='rejected':
         data = request.get_json()
-        f = data['feedback']
-        application.feedback=f"Rejected, Application Feedback: {f}"
-        db.session.commit()
+        application.feedback=f"Rejected, Application Feedback: {data['feedback']}"
+    db.session.commit()
+    from tasks import send_status_update_email
+    if s!='selected':
+      data={
+          'student_name':Student.query.get(application.student_id).student_name,
+          'company_name':drive.company.company_name,
+          'job_title':drive.job_title,
+          'feedback':application.feedback,
+          'status':application.application_status,
+          'student_email':Student.query.get(application.student_id).student_email
+      }
+    else:
+      data={
+          'student_name':Student.query.get(application.student_id).student_name,
+          'company_name':drive.company.company_name,
+          'job_title':drive.job_title,
+          'feedback':application.feedback,
+          'status':application.application_status,
+          'student_email':Student.query.get(application.student_id).student_email,
+          'joining_date':Placement.query.filter_by(application_id=a_id).first().joining_date
+      } 
+    send_status_update_email(data)
     cache.delete_memoized(company_get_applications)
     cache.delete_memoized(company_get_interviews)
     return jsonify({'message':'Application Status updated successfully'}),200
+
+@app.route('/api/company/interview/<string:email>/<int:a_id>',methods=['POST'])
+@jwt_required()
+def interview(email,a_id):
+    if get_jwt().get('role')!='company':
+        return jsonify({'message':'Company Access Required'}),403
+    application = Application.query.get(a_id)
+    student=Student.query.get(application.student_id)
+    drive = PlacementDrive.query.get(application.drive_id)
+    data = request.get_json()
+    time = data['time']
+    from tasks import send_interview_mail
+    data={
+        'student_email':email,
+        'company_name': drive.company.company_name,
+        'job_title':drive.job_title,
+        'student_name':student.student_name,
+        'datetime':time.split('T')
+    }
+    send_interview_mail(data)
+    cache.delete_memoized(company_get_interviews)
+    return jsonify({'message':'Interview Scheduled successfully'}),200
 
 @app.route('/api/company/view/<int:id>',methods=['GET'])
 @jwt_required()
@@ -393,7 +443,7 @@ def company_view_student_profile(id):
     if get_jwt().get('role')!='company':
         return jsonify({'message':'Company access required'}),403
     stud = Student.query.get(id)
-    data=[{
+    data={
         'student_id':stud.student_id,
         'student_name':stud.student_name,
         'student_email':stud.student_email,
@@ -401,7 +451,7 @@ def company_view_student_profile(id):
         'cgpa':stud.cgpa,
         'yog':stud.year_of_graduation,
         'skills':stud.skills,
-    }]
+    }
     return jsonify(data),200
 
 # -------------------- Student Routes -----------------------
@@ -568,7 +618,7 @@ def student_get_applications():
         data.append(d)
     return jsonify(data),200
 
-@app.route('/api/student/export/applications',methods=['POST'])
+@app.route('/api/student/export/application',methods=['POST'])
 @jwt_required()
 def export():
     if get_jwt().get('role')!='student':

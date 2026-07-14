@@ -48,7 +48,7 @@ export default{
         await axios.post('http://127.0.0.1:5000/api/register',this.form)
         this.$emit('registered')
       }catch(error){
-        this.errorMessage = error.response.data.message
+        this.errorMessage = error.response?.data?.message
         console.log('Registration failed: ',error)
       }
     }

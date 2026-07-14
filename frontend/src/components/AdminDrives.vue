@@ -68,7 +68,7 @@ export default{
         )
         this.data = resp.data
       }catch(error){
-        this.errorMessage=error.response.data.message
+        this.errorMessage = error.response?.data?.message
         console.log(error)}
 
     },
@@ -82,7 +82,7 @@ export default{
       })
       this.get_drives()
       }catch(error){
-        this.errorMessage=error.response.data.message
+        this.errorMessage = error.response?.data?.message
         console.log(error)}
     }
 

@@ -40,9 +40,6 @@ import axios from 'axios';
         }
       }
     },
-    mounted(){
-      this.getProfile()
-    },
     methods:{
       async getProfile(){
         try{
@@ -54,7 +51,7 @@ import axios from 'axios';
           })
           this.data = resp.data
         }catch(error){
-          this.errorMessage=error.response.data.message
+          this.errorMessage = error.response?.data?.message
           console.log(error)
         }
 

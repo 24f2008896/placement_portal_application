@@ -6,6 +6,7 @@
             <th>Application ID</th>
             <th>Student Name</th>
             <th>Company Name</th>
+            <th>Job Position</th>
             <th>Application Date</th>
             <th>Application Status</th>
             <th>Application Feedback</th>
@@ -15,12 +16,13 @@
         <td>{{ appl.application_id }}</td>
         <td>{{ appl.student_name }}</td>
         <td>{{ appl.company_name }}</td>
+        <td>{{ appl.position }}</td>
         <td>{{ appl.application_date }}</td>
         <td>{{ appl.application_status }}</td>
         <td>{{ appl.feedback }}</td>
       </tr>
       <tr v-if="data.length===0">
-        <td colspan="6" style="text-align: center; color: #888; padding: 15px;">No Applications found</td>
+        <td colspan="7" style="text-align: center; color: #888; padding: 15px;">No Applications found</td>
       </tr>
     </tbody>
     </table>
@@ -52,7 +54,7 @@ export default{
         })
         this.data = resp.data
       }catch(error){
-        this.errorMessage=error.response.data.message
+        this.errorMessage = error.response?.data?.message
         console.log(error)
       }
     }

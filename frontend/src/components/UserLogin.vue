@@ -46,7 +46,7 @@ export default{
         console.log("Login Response: ",response)
         this.$emit("LoggedIn")
       }catch(error){
-        this.errorMessage=error.response.data.message
+        this.errorMessage = error.response?.data?.message
         console.log("Login failed: ",error.response?.data)
       }
     }

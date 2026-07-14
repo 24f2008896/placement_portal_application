@@ -131,7 +131,7 @@ export default{
         console.log('Drive creation successful ', resp)
         this.$router.go(0)
       }catch(error){
-        this.errorMessage = error.response.data.message
+        this.errorMessage = error.response?.data?.message
       }
     },
     async check_drive(){
@@ -144,7 +144,7 @@ export default{
         })
         this.data = resp.data
       }catch(error){
-        this.errorMessage = error.response.data.message
+        this.errorMessage = error.response?.data?.message
       }
     }
   }

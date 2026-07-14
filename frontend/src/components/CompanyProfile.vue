@@ -64,7 +64,7 @@ export default{
         localStorage.removeItem('access_token')
         this.$router.push('/')
       }catch(error){
-        this.errorMessage = error.response.data.message
+        this.errorMessage = error.response?.data?.message
         console.log(error)
       }
     }

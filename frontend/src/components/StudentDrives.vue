@@ -112,7 +112,7 @@ export default{
         })
         this.$router.go(0)
       }catch(error){
-        this.errorMessage = error.response.data.message
+        this.errorMessage = error.response?.data?.message
         console.log(error)
       }
     }

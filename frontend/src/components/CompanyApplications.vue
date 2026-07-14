@@ -19,12 +19,12 @@
         <td>{{ appl.feedback }}</td>
         <td>
           <button @click="view=appl.student_id">View Student Profile</button>
-          <button @click="UpdateAppl(appl.application_id,'shortlisted')">Shortlist</button>
+          <button @click="UpdateAppl(appl.application_id,'shortlisted','')">Shortlist</button>
          </td>
          <td>
           <label for="feedback"></label>
-          <input type="text" id="feedback" v-model="form.feedback">
-          <button @click="UpdateAppl(appl.application_id,'rejected')">Reject with feedback</button>
+          <input type="text" id="feedback" placeholder="Rejection Feedback" v-model="appl.row_feedback">
+          <button @click="UpdateAppl(appl.application_id,'rejected',appl.row_feedback)">Reject with feedback</button>
          </td>
       </tr>
       <tr v-if="data.length===0">
@@ -49,9 +49,6 @@ export default{
     return{
       data:[],
       view:null,
-      form:{
-        feedback:''
-      },
       errorMessage:''
     }
   },
@@ -67,23 +64,26 @@ export default{
             Authorization:`Bearer ${token}`
           }
         })
-        this.data = resp.data
+        this.data = resp.data.map(item => ({
+          ...item,
+          row_feedback:''
+        }))
       }catch(error){
-        this.errorMessage=error.response.data.message
+        this.errorMessage = error.response?.data?.message
         console.log(error)
       }
     },
-    async UpdateAppl(id,a){
+    async UpdateAppl(id,a,txtfeedback){
       try{
         const token = localStorage.getItem('access_token')
-        await axios.put(`http://127.0.0.1:5000/${id}/${a}`,this.form,{
+        await axios.put(`http://127.0.0.1:5000/api/company/update/application/${id}/${a}`,{txtfeedback},{
           headers:{
             Authorization:`Bearer ${token}`
           }
         })
         this.getDrives()
       }catch(error){
-        this.errorMessage=error.response.data.message
+        this.errorMessage = error.response?.data?.message
         console.log(error)
       }
     }
