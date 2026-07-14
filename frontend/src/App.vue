@@ -7,7 +7,7 @@ import { RouterLink, RouterView } from 'vue-router'
   <header>
 
     <div class="wrapper">
-
+      Placement Management Portal
 
       <nav>
         <RouterLink to="/">Home</RouterLink>

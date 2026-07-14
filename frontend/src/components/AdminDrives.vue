@@ -37,7 +37,7 @@
         <button v-else @click="update_drive(drive.drive_id,'rejected')">Reject</button></td>
       </tr>
       <tr v-if="data.length===0">
-        <td colspan="8" style="text-align: center; color: #888; padding: 15px;">No Placement Drives found</td>
+        <td colspan="8" style="text-align: center; color: #888; padding: 15px;">No Placement Drives of approved companies found</td>
       </tr>
       </tbody>
 

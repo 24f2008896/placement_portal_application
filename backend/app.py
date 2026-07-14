@@ -67,7 +67,7 @@ def get_students():
 @app.route('/api/admin/companies/get',methods=['GET'])
 @jwt_required()
 @cache.cached(timeout=60,key_prefix='get_companies')
-def get_comapnies():
+def get_companies():
     if get_jwt().get('role')!='admin':
         return jsonify({'message':'Admin access required'}),400
     companies = Company.query.all()
@@ -106,7 +106,7 @@ def get_drives():
             'required_skills':drive.required_skills,
             'required_cgpa':drive.required_cgpa,
             'required_graduation_year':drive.required_graduation_year,
-            'application_deadline':drive.application_deadline,
+            'application_deadline':(drive.application_deadline).strftime("%Y-%m-%d"),
             'drive_status':drive.drive_status,
         }
         data.append(d)
@@ -122,17 +122,16 @@ def get_applications():
     data=[]
     for appl in applications:
         drive = PlacementDrive.query.get(appl.drive_id)
-        if drive.drive_status=='approved':
-          d={
-              'application_id': appl.application_id,
-              'student_name':appl.student.student_name,
-              'company_name': drive.company.company_name,
-              'position':drive.job_title,
-              'application_date':appl.application_date,
-              'application_status':appl.application_status,
-              'feedback':appl.feedback
-          }
-          data.append(d)
+        d={
+            'application_id': appl.application_id,
+            'student_name':appl.student.student_name,
+            'company_name': drive.company.company_name,
+            'position':drive.job_title,
+            'application_date':appl.application_date,
+            'application_status':appl.application_status,
+            'feedback':appl.feedback
+        }
+        data.append(d)
     return jsonify(data),200
 
 
@@ -149,6 +148,7 @@ def update_student(s_id,a):
     user.profile_status=a
     db.session.commit()
     cache.delete('get_students')
+    cache.delete_memoized(company_view_student_profile,s_id)
     return jsonify({'message':'Student status updated successfully'}),200
 
 @app.route('/api/admin/update/drive/<int:d_id>/<string:a>',methods=['PUT'])
@@ -162,6 +162,8 @@ def update_drive(d_id,a):
     drive.drive_status=a
     db.session.commit()
     cache.delete('get_drives')
+    cache.delete_memoized(student_get_drives)
+    cache.delete_memoized(company_get_drives)
     return jsonify({'message':'Placement Drive status updated successfully'}),200
 
 @app.route('/api/admin/update/company/<int:c_id>/<string:a>',methods=['PUT'])
@@ -175,6 +177,7 @@ def update_company_status(c_id,a):
     user.profile_status=a
     db.session.commit()
     cache.delete('get_companies')
+    cache.delete(student_get_drives)
     return jsonify({'message':'Company Status Updated'}),200
 
 @app.route('/api/admin/search/student/<string:s>',methods=['GET'])
@@ -301,6 +304,7 @@ def create_company_profile():
     comp_usr = User.query.filter_by(email=data['email']).first()
     comp_usr.profile_status='created'
     db.session.commit()
+    cache.delete('get_companies')
     return jsonify({'message':'Company registered successfully'}),200
 
 @app.route('/api/company/create/drives',methods=['POST'])
@@ -325,9 +329,13 @@ def create_drives():
         required_graduation_year = data['yog'],
         application_deadline = datetime.strptime(data['deadline'],'%Y-%m-%d').date(),
     )
+    if  datetime.strptime(data['deadline'],'%Y-%m-%d').date() < date.today():
+        return jsonify({'message':'Do not select past dates'}),400
     db.session.add(new_drive)
     db.session.commit()
-    cache.delete('company_get_drives')
+    cache.delete_memoized(company_get_drives)
+    cache.delete('get_drives')
+    cache.delete_memoized(student_get_drives)
     return jsonify({'message':'Drive created successfully'}),200
 
 @app.route('/api/company/get/drives',methods=['GET'])
@@ -396,7 +404,11 @@ def company_get_interviews():
     drives = PlacementDrive.query.filter_by(company_id=c_id).all()
     data=[]
     for drive in drives:
-        applications = Application.query.filter_by(drive_id=drive.drive_id,application_status='shortlisted').all()
+        applications = Application.query.filter(
+    Application.drive_id == drive.drive_id,
+    Application.application_status.in_(['shortlisted', 'scheduled'])
+).all()
+
         for appl in applications:
             if Student.query.get(appl.student_id).student_status=='active':
                 d={
@@ -429,6 +441,8 @@ def update_application(a_id,s):
             salary = drive.salary,
             joining_date = datetime.strptime(data['joining_date'],'%Y-%m-%d').date()
         )
+        if datetime.strptime(data['joining_date'],'%Y-%m-%d').date()<date.today():
+            return jsonify({'message':'Joining date cannot be in the past'}),400
         application.feedback='student has been selected'
         db.session.add(p)
         db.session.commit()
@@ -455,10 +469,15 @@ def update_application(a_id,s):
           'status':application.application_status,
           'student_email':Student.query.get(application.student_id).student_email,
           'joining_date':Placement.query.filter_by(application_id=a_id).first().joining_date
-      } 
+      }
     send_status_update_email(data)
+    if s=='scheduled':
+        application.feedback='Interview Phase'
+        db.session.commit()
     cache.delete_memoized(company_get_applications)
     cache.delete_memoized(company_get_interviews)
+    cache.delete_memoized(student_get_applications)
+    cache.delete('get_applications')
     return jsonify({'message':'Application Status updated successfully'}),200
 
 @app.route('/api/company/interview/<string:email>/<int:a_id>',methods=['POST'])
@@ -470,17 +489,23 @@ def interview(email,a_id):
     student=Student.query.get(application.student_id)
     drive = PlacementDrive.query.get(application.drive_id)
     data = request.get_json()
-    time = data['time']
+    time = data['time'].replace('T',' ')
+    if datetime.strptime(time,'%Y-%m-%d %H:%M')<datetime.now():
+        return jsonify({'message':'The deadline cannot be in the past!'}),400
     from tasks import send_interview_mail
     data={
         'student_email':email,
         'company_name': drive.company.company_name,
         'job_title':drive.job_title,
         'student_name':student.student_name,
-        'datetime':time.split('T')
+        'datetime':time.split(' ')
     }
     send_interview_mail(data)
+    update_application(a_id,'scheduled')
+    cache.delete('get_applications')
+    cache.delete_memoized(company_get_applications)
     cache.delete_memoized(company_get_interviews)
+    cache.delete_memoized(student_get_applications)
     return jsonify({'message':'Interview Scheduled successfully'}),200
 
 @app.route('/api/company/view/<int:id>',methods=['GET'])
@@ -489,6 +514,7 @@ def company_view_student_profile(id):
     if get_jwt().get('role')!='company':
         return jsonify({'message':'Company access required'}),400
     stud = Student.query.get(id)
+    
     data={
         'student_id':stud.student_id,
         'student_name':stud.student_name,
@@ -520,6 +546,7 @@ def create_student_profile():
     stud_user = User.query.filter_by(email=data['email']).first()
     stud_user.profile_status = 'created'
     db.session.commit()
+    cache.delete('get_students')
     return jsonify({'message':'Student registered successfully'}),200
 
 @app.route('/api/student/view/<string:email>',methods=['GET'])
@@ -568,21 +595,22 @@ def student_get_drives():
     data = PlacementDrive.query.filter_by(drive_status='approved').all()
     serialized_data = []
     for drive in data:
-        d = {
-            'drive_id': drive.drive_id,
-            'company': drive.company.company_name,
-            'job_title': drive.job_title,
-            'job_description': drive.job_description,
-            'job_location': drive.job_location,
-            'branch': drive.branch,
-            'salary':drive.salary,
-            'required_skills':drive.required_skills,
-            'required_cgpa': drive.required_cgpa,
-            'required_graduation_year': drive.required_graduation_year,
-            'application_deadline': drive.application_deadline.strftime('%Y-%m-%d'),
-            'drive_status':drive.drive_status,
-        }
-        serialized_data.append(d)
+        if drive.company.company_status=='approved':
+          d = {
+              'drive_id': drive.drive_id,
+              'company': drive.company.company_name,
+              'job_title': drive.job_title,
+              'job_description': drive.job_description,
+              'job_location': drive.job_location,
+              'branch': drive.branch,
+              'salary':drive.salary,
+              'required_skills':drive.required_skills,
+              'required_cgpa': drive.required_cgpa,
+              'required_graduation_year': drive.required_graduation_year,
+              'application_deadline': drive.application_deadline.strftime('%Y-%m-%d'),
+              'drive_status':drive.drive_status,
+          }
+          serialized_data.append(d)
     return jsonify(serialized_data), 200
 
 @app.route('/api/student/search/drive/<string:c>',methods=['GET'])
@@ -591,7 +619,7 @@ def student_get_drives():
 def search_drive(c):
     if get_jwt().get('role')!='student':
         return jsonify({'message':'Student access required'}),400
-    drives = (
+    all_drives = (
         PlacementDrive.query
         .join(Company)
         .filter(
@@ -603,6 +631,7 @@ def search_drive(c):
         )
         .all()
     )
+    drives = all_drives.query.filter_by(drive_status='approved').all()
     data=[]
     for drive in drives:
         d = {
@@ -647,6 +676,8 @@ def apply_drive(d_id,email):
       db.session.add(appl)
       db.session.commit()
       cache.delete_memoized(student_get_applications)
+      cache.delete('get_applications')
+      cache.delete_memoized(company_get_applications)
       return jsonify({'message':'Application sent successfully'}),200
     return jsonify({'message':'You are not eligible for this role'}),400
 
@@ -665,7 +696,7 @@ def student_get_applications():
             'application_id': appl.application_id,
             'company_name':PlacementDrive.query.get(appl.drive_id).company.company_name,
             'position':PlacementDrive.query.get(appl.drive_id).job_title,
-            'application_date':appl.application_date,
+            'application_date':(appl.application_date).strftime('%Y-%m-%d'),
             'application_status':appl.application_status,
             'feedback':appl.feedback
         }
