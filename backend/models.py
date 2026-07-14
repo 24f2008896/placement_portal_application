@@ -41,7 +41,7 @@ class PlacementDrive(db.Model):
     required_cgpa = db.Column(db.Float)
     required_graduation_year = db.Column(db.Integer,nullable=False)
     application_deadline = db.Column(db.Date,nullable=False)
-    drive_status = db.Column(db.String(40),nullable=False,default='pending')
+    drive_status = db.Column(db.String(40),nullable=False,default='not_approved')
     company = db.relationship('Company',backref='placement_drives')
 
 class Application(db.Model):

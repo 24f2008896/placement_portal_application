@@ -124,3 +124,131 @@ export default {
   }
 };
 </script>
+
+<style scoped>
+/* 60% Dominant: Content Canvas and Inputs */
+div {
+  background-color: var(--bg-surface);
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+
+input[type="text"] {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.375rem;
+  background-color: var(--bg-dominant);
+  color: var(--text-primary);
+  min-width: 260px;
+  margin-right: 0.5rem;
+}
+
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--color-secondary);
+  background-color: var(--bg-surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 1.25rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+
+td {
+  padding: 0.75rem 1rem;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  vertical-align: middle;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background-color: var(--bg-dominant);
+}
+
+/* 30% Secondary: Headers and Structural Identification */
+th {
+  background-color: var(--color-secondary);
+  color: var(--bg-surface);
+  font-weight: 600;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* 10% Accent: Action Controls and Alerts */
+button {
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  border: none;
+  cursor: pointer;
+  background-color: var(--color-accent);
+  color: var(--bg-surface);
+  transition: background-color 0.15s ease;
+}
+
+button:hover {
+  background-color: var(--color-accent-hover);
+}
+
+button:nth-of-type(2) {
+  background-color: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
+
+button:nth-of-type(2):hover {
+  background-color: var(--bg-dominant);
+  color: var(--text-primary);
+}
+
+td button {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  margin-right: 0.35rem;
+}
+
+td button:nth-of-type(1) {
+  background-color: #16a34a; /* Direct Approve Accent */
+}
+
+td button:nth-of-type(1):hover {
+  background-color: #15803d;
+}
+
+td button:has(+ button),
+td button:last-child {
+  background-color: var(--color-danger); /* Reject / Blacklist Accent */
+}
+
+td button:has(+ button):hover,
+td button:last-child:hover {
+  background-color: var(--color-danger-hover);
+}
+
+div[v-if="errorMessage"] {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-left: 4px solid var(--color-danger);
+  color: var(--color-danger);
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+</style>

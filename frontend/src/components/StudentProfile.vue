@@ -156,3 +156,142 @@ export default{
 
 }
 </script>
+<style scoped>
+div {
+  background-color: var(--bg-surface);
+  padding: 2rem;
+  border-radius: 0.5rem;
+  max-width: 600px;
+  margin: 1.5rem auto;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+h2 {
+  color: var(--color-secondary);
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 0.5rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+form div {
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  max-width: 100%;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+form label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+form input[type="text"],
+form input[type="number"] {
+  padding: 0.65rem 0.85rem;
+  font-size: 0.95rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.375rem;
+  background-color: var(--bg-dominant);
+  color: var(--text-primary);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+form input:focus {
+  outline: none;
+  border-color: var(--color-secondary);
+  background-color: var(--bg-surface);
+}
+
+form button[type="submit"] {
+  background-color: var(--color-accent);
+  color: var(--bg-surface);
+  border: none;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+form button[type="submit"]:hover {
+  background-color: var(--color-accent-hover);
+}
+
+ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0 0 1.5rem 0;
+  border: none;
+}
+
+li {
+  padding: 0.85rem 0;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.95rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+li::before {
+  font-weight: 600;
+  color: var(--color-secondary);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+li:nth-of-type(1)::before { content: "System Identifier"; }
+li:nth-of-type(2)::before { content: "Legal Name"; }
+li:nth-of-type(3)::before { content: "Email Identity"; }
+li:nth-of-type(4)::before { content: "Academic Major"; }
+li:nth-of-type(5)::before { content: "Cumulative CGPA"; }
+li:nth-of-type(6)::before { content: "Graduation Cohort"; }
+li:nth-of-type(7)::before { content: "Technical Toolkit"; }
+
+div[v-if="view"] button {
+  background-color: var(--color-secondary);
+  color: var(--bg-surface);
+  border: none;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+div[v-if="view"] button:hover {
+  background-color: var(--color-secondary-hover);
+}
+
+div[v-if="errorMessage"] {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-left: 4px solid var(--color-danger);
+  color: var(--color-danger);
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  max-width: 100%;
+}
+</style>

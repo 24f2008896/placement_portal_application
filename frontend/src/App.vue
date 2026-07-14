@@ -5,7 +5,6 @@ import { RouterLink, RouterView } from 'vue-router'
 
 <template>
   <header>
-    <img alt="Vue logo" class="logo" src="@/assets/img1.webp" width="125" height="125" />
 
     <div class="wrapper">
 
@@ -25,63 +24,103 @@ import { RouterLink, RouterView } from 'vue-router'
 <style scoped>
 header {
   line-height: 1.5;
-  max-height: 100vh;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+  padding: 1rem 2rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
 }
 
 .logo {
   display: block;
-  margin: 0 auto 2rem;
+  margin: 0 auto 1.5rem;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+header .wrapper {
+  width: 100%;
 }
 
 nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
   width: 100%;
-  font-size: 12px;
   text-align: center;
-  margin-top: 2rem;
-}
-
-nav a.router-link-exact-active {
-  color: var(--color-text);
-}
-
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
 }
 
 nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
+  display: block;
+  padding: 0.75rem 1rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 0.375rem;
+  transition: all 0.2s ease;
 }
 
-nav a:first-of-type {
-  border: 0;
+nav a:hover {
+  background-color: var(--bg-dominant);
+  color: var(--color-secondary);
+}
+
+nav a.router-link-active {
+  background-color: var(--color-secondary);
+  color: var(--bg-surface);
+  font-weight: 600;
+}
+
+nav a[to="/company"],
+nav a[to="/student"] {
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+}
+
+nav a[to="/company"]:hover,
+nav a[to="/student"]:hover {
+  background-color: var(--color-accent);
+  color: var(--bg-surface);
+}
+
+nav a[to="/company"].router-link-active,
+nav a[to="/student"].router-link-active {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--bg-surface);
 }
 
 @media (min-width: 1024px) {
   header {
     display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 4rem;
+    max-height: 80px;
   }
 
   .logo {
-    margin: 0 2rem 0 0;
+    margin: 0;
   }
 
   header .wrapper {
     display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
   }
 
   nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
 
-    padding: 1rem 0;
-    margin-top: 1rem;
+  nav a {
+    display: inline-block;
   }
 }
 </style>
+

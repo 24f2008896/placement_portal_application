@@ -11,7 +11,7 @@
         <th>Job Location</th>
         <th>Branch</th>
         <th>Salary</th>
-        <td>Skills Required</td>
+        <th>Skills Required</th>
         <th>Required CGPA</th>
         <th>Required Year of Graduation</th>
         <th>Application Deadline</th>
@@ -89,3 +89,75 @@ export default{
   }
 }
 </script>
+<style scoped>
+div {
+  background-color: var(--bg-surface);
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+th, td {
+  padding: 1rem;
+  font-size: 0.9rem;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+th {
+  background-color: var(--color-secondary);
+  color: var(--bg-surface);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+td {
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+tr:last-child td {
+  border-bottom: none;
+}
+tr:hover td {
+  background-color: var(--bg-dominant);
+}
+button {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  border: none;
+  cursor: pointer;
+  color: var(--bg-surface);
+  background-color: #16a34a;
+  transition: opacity 0.2s ease;
+}
+button:hover {
+  opacity: 0.9;
+}
+button:not([v-if]) {
+  background-color: var(--color-danger);
+}
+div[v-if="errorMessage"] {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-left: 4px solid var(--color-danger);
+  color: var(--color-danger);
+  padding: 1rem;
+  border-radius: 0.375rem;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+}
+</style>
+

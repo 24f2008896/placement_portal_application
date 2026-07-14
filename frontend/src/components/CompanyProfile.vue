@@ -72,3 +72,93 @@ export default{
 
 }
 </script>
+<style scoped>
+div {
+  background-color: var(--bg-surface);
+  padding: 2rem;
+  border-radius: 0.5rem;
+  max-width: 550px;
+  margin: 2rem auto;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color);
+}
+
+h2 {
+  color: var(--color-secondary);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 0.5rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+form div {
+  padding: 0;
+  box-shadow: none;
+  background-color: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+form label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+form input[type="text"],
+form input[type="tel"] {
+  padding: 0.65rem 0.85rem;
+  font-size: 0.95rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.375rem;
+  background-color: var(--bg-dominant);
+  color: var(--text-primary);
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+form input:focus {
+  outline: none;
+  border-color: var(--color-secondary);
+  background-color: var(--bg-surface);
+}
+
+form button[type="submit"] {
+  background-color: var(--color-accent);
+  color: var(--bg-surface);
+  border: none;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  width: 100%;
+  transition: background-color 0.15s ease;
+}
+
+form button[type="submit"]:hover {
+  background-color: var(--color-accent-hover);
+}
+
+div[v-if="errorMessage"] {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-left: 4px solid var(--color-danger);
+  color: var(--color-danger);
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+</style>

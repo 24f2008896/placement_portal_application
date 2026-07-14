@@ -111,3 +111,128 @@ export default{
   }
 }
 </script>
+
+<style scoped>
+div {
+  background-color: var(--bg-surface);
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+th, td {
+  padding: 1rem;
+  font-size: 0.9rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  background-color: var(--color-secondary);
+  color: var(--bg-surface);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+td {
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background-color: var(--bg-dominant);
+}
+
+table label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+}
+
+table input[type="date"],
+table input[type="datetime-local"],
+table input[type="text"] {
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 0.85rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.375rem;
+  background-color: var(--bg-dominant);
+  color: var(--text-primary);
+  box-sizing: border-box;
+  margin-bottom: 0.5rem;
+}
+
+table input:focus {
+  outline: none;
+  border-color: var(--color-secondary);
+  background-color: var(--bg-surface);
+}
+
+table button {
+  width: 100%;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  border: none;
+  cursor: pointer;
+  color: var(--bg-surface);
+  transition: background-color 0.15s ease;
+}
+
+td:nth-of-type(6) button {
+  background-color: var(--color-secondary);
+}
+
+td:nth-of-type(6) button:hover {
+  background-color: var(--color-secondary-hover);
+}
+
+td:nth-of-type(7) button {
+  background-color: #16a34a;
+}
+
+td:nth-of-type(7) button:hover {
+  background-color: #15803d;
+}
+
+td:nth-of-type(8) button {
+  background-color: var(--color-danger);
+}
+
+td:nth-of-type(8) button:hover {
+  background-color: var(--color-danger-hover);
+}
+
+div[v-if="errorMessage"] {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-left: 4px solid var(--color-danger);
+  color: var(--color-danger);
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+</style>

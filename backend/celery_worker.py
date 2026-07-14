@@ -23,6 +23,6 @@ celery_app.conf.beat_schedule = {
     },
     'close-expired-drives-daily':{
         'task':'tasks.close_expired_drives',
-        'schedule':crontab(hour=0,minute=0)
+        'schedule':crontab(hour=17,minute=18)
     }
 }

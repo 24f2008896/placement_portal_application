@@ -107,3 +107,108 @@ export default{
   }
 }
 </script>
+<style scoped>
+div {
+  background-color: var(--bg-surface);
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+}
+input[type="text"] {
+  padding: 0.65rem 1rem;
+  font-size: 0.95rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.375rem;
+  background-color: var(--bg-dominant);
+  color: var(--text-primary);
+  min-width: 300px;
+  margin-right: 0.75rem;
+}
+input[type="text"]:focus {
+  outline: none;
+  border-color: var(--color-secondary);
+  background-color: var(--bg-surface);
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin-top: 1.5rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+th, td {
+  padding: 1rem;
+  font-size: 0.9rem;
+  text-align: left;
+  vertical-align: middle;
+}
+th {
+  background-color: var(--color-secondary);
+  color: var(--bg-surface);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+td {
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+}
+tr:last-child td {
+  border-bottom: none;
+}
+tr:hover td {
+  background-color: var(--bg-dominant);
+}
+button {
+  padding: 0.65rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  border: none;
+  cursor: pointer;
+  background-color: var(--color-accent);
+  color: var(--bg-surface);
+  transition: background-color 0.2s ease;
+}
+button:hover {
+  background-color: var(--color-accent-hover);
+}
+button[v-if="isSearched"] {
+  background-color: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}
+button[v-if="isSearched"]:hover {
+  background-color: var(--bg-dominant);
+  color: var(--text-primary);
+}
+td button {
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  width: 100%;
+}
+td[v-if] button {
+  background-color: var(--color-danger);
+}
+td[v-if] button:hover {
+  background-color: var(--color-danger-hover);
+}
+td[v-else] button {
+  background-color: #16a34a;
+}
+td[v-else] button:hover {
+  background-color: #15803d;
+}
+div[v-if="errorMessage"] {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-left: 4px solid var(--color-danger);
+  color: var(--color-danger);
+  padding: 1rem;
+  border-radius: 0.375rem;
+  margin-bottom: 1.5rem;
+  font-weight: 500;
+}
+</style>
+
