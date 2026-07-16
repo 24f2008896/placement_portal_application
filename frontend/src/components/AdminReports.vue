@@ -4,7 +4,7 @@
     <div v-if="exmsg">{{ exmsg }}</div>
     <p>Active Students on the platform: {{ summary.active_students }}</p>
     <p>Active Companies : {{ summary.active_companies }}</p>
-    <p>Active Drives: {{ summary.active_drives }}</p>
+    <p>Approved Drives: {{ summary.active_drives }}</p>
     <p>Total Placements : {{ summary.total_placements }}</p>
     <div v-if="summary.company_names">
       <Bar :data="countChartData" :options="{responsive:true}"></Bar>

@@ -36,8 +36,10 @@ def login():
     data = request.get_json()
     el = User.query.filter_by(email=data['email']).first()
     if el and check_password_hash(el.password,data['password']):
+        if el.role!=data['role']:
+            return jsonify({'message':'Incorrect user role'}),400
         access_token = create_access_token(identity=data['email'],additional_claims={'role':el.role,'profile':el.profile_status})
-        return jsonify({'data':{'username':el.username,'email':el.email,'access_token':access_token},'message':'Login successful'})
+        return jsonify({'data':{'username':el.username,'email':el.email,'access_token':access_token},'message':'Login successful'}),200
     else:
         return jsonify({'message':'Incorrect email or password'}),400
 
@@ -108,6 +110,7 @@ def get_drives():
             'required_graduation_year':drive.required_graduation_year,
             'application_deadline':(drive.application_deadline).strftime("%Y-%m-%d"),
             'drive_status':drive.drive_status,
+            'company_status':drive.company.company_status
         }
         data.append(d)
     return jsonify(data),200
@@ -127,7 +130,7 @@ def get_applications():
             'student_name':appl.student.student_name,
             'company_name': drive.company.company_name,
             'position':drive.job_title,
-            'application_date':appl.application_date,
+            'application_date':(appl.application_date).strftime('%Y-%m-%d'),
             'application_status':appl.application_status,
             'feedback':appl.feedback
         }
@@ -177,7 +180,8 @@ def update_company_status(c_id,a):
     user.profile_status=a
     db.session.commit()
     cache.delete('get_companies')
-    cache.delete(student_get_drives)
+    cache.delete('get_drives')
+    cache.delete_memoized(student_get_drives)
     return jsonify({'message':'Company Status Updated'}),200
 
 @app.route('/api/admin/search/student/<string:s>',methods=['GET'])
@@ -386,7 +390,7 @@ def company_get_applications():
                     'application_id': appl.application_id,
                     'student_id':appl.student_id,
                     'student_name':appl.student.student_name,
-                    'application_date':appl.application_date,
+                    'application_date':appl.application_date.strftime('%Y-%m-%d'),
                     'application_status':appl.application_status,
                     'feedback':appl.feedback
                 }
@@ -414,7 +418,7 @@ def company_get_interviews():
                 d={
                     'application_id': appl.application_id,
                     'student_name':appl.student.student_name,
-                    'application_date':appl.application_date,
+                    'application_date':appl.application_date.strftime('%Y-%m-%d'),
                     'application_status':appl.application_status,
                     'feedback':appl.feedback,
                     'student_email':appl.student.student_email
@@ -422,63 +426,70 @@ def company_get_interviews():
                 data.append(d)
     return jsonify(data),200
 
-@app.route('/api/company/update/application/<int:a_id>/<string:s>',methods=['PUT'])
+@app.route('/api/company/update/application/<int:a_id>/<string:s>', methods=['PUT'])
 @jwt_required()
-def update_application(a_id,s):
-    if get_jwt().get('role')!='company':
-        return jsonify({'message':'Company access required'}),400
+def update_application(a_id, s):
+    if get_jwt().get('role') != 'company':
+        return jsonify({'message': 'Company access required'}), 400
     application = Application.query.get(a_id)
-    application.application_status=s
     drive = PlacementDrive.query.get(application.drive_id)
-    if s=='shortlisted':
-      application.feedback='Student has been shortlisted'      
-    if s=='selected':
-        data = request.get_json()
+    data = request.get_json()
+    application.application_status = s
+    if s == 'shortlisted':
+        application.feedback = 'Student has been shortlisted'      
+    elif s == 'scheduled':
+        application.feedback = 'Interview Phase'
+    elif s == 'rejected':
+        feedback_val = data.get('feedback') or data.get('txtfeedback') or 'No feedback provided'
+        application.feedback = f"Rejected, Application Feedback: {feedback_val}"
+        
+    elif s == 'selected':
+        if 'joining_date' not in data:
+            return jsonify({'message': 'Joining date is required for selection'}), 400 
+        try:
+            parsed_date = datetime.strptime(data['joining_date'], '%Y-%m-%d').date()
+        except ValueError:
+            return jsonify({'message': 'Invalid date format. Use YYYY-MM-DD'}), 400
+            
+        if parsed_date < date.today():
+            return jsonify({'message': 'Joining date cannot be in the past'}), 400
+            
         p = Placement(
             drive_id=application.drive_id,
-            application_id = a_id,
-            position = drive.job_title,
-            salary = drive.salary,
-            joining_date = datetime.strptime(data['joining_date'],'%Y-%m-%d').date()
+            application_id=a_id,
+            position=drive.job_title,
+            salary=drive.salary,
+            joining_date=parsed_date
         )
-        if datetime.strptime(data['joining_date'],'%Y-%m-%d').date()<date.today():
-            return jsonify({'message':'Joining date cannot be in the past'}),400
-        application.feedback='student has been selected'
+        application.feedback = 'student has been selected'
         db.session.add(p)
-        db.session.commit()
-    if s=='rejected':
-        data = request.get_json()
-        application.feedback=f"Rejected, Application Feedback: {data['feedback']}"
+
+    # Commit all state updates safely
     db.session.commit()
+
+    # 2. Build email payload
     from tasks import send_status_update_email
-    if s!='selected':
-      data={
-          'student_name':Student.query.get(application.student_id).student_name,
-          'company_name':drive.company.company_name,
-          'job_title':drive.job_title,
-          'feedback':application.feedback,
-          'status':application.application_status,
-          'student_email':Student.query.get(application.student_id).student_email
-      }
-    else:
-      data={
-          'student_name':Student.query.get(application.student_id).student_name,
-          'company_name':drive.company.company_name,
-          'job_title':drive.job_title,
-          'feedback':application.feedback,
-          'status':application.application_status,
-          'student_email':Student.query.get(application.student_id).student_email,
-          'joining_date':Placement.query.filter_by(application_id=a_id).first().joining_date
-      }
-    send_status_update_email(data)
-    if s=='scheduled':
-        application.feedback='Interview Phase'
-        db.session.commit()
+    student_obj = Student.query.get(application.student_id)
+    
+    email_payload = {
+        'student_name': student_obj.student_name,
+        'company_name': drive.company.company_name,
+        'job_title': drive.job_title,
+        'feedback': application.feedback,
+        'status': application.application_status,
+        'student_email': student_obj.student_email
+    }
+    
+    if s == 'selected':
+        email_payload['joining_date'] = parsed_date.strftime("%Y-%m-%d")
+
+    send_status_update_email(email_payload)
     cache.delete_memoized(company_get_applications)
     cache.delete_memoized(company_get_interviews)
     cache.delete_memoized(student_get_applications)
     cache.delete('get_applications')
-    return jsonify({'message':'Application Status updated successfully'}),200
+    
+    return jsonify({'message': 'Application Status updated successfully'}), 200
 
 @app.route('/api/company/interview/<string:email>/<int:a_id>',methods=['POST'])
 @jwt_required()
@@ -491,7 +502,7 @@ def interview(email,a_id):
     data = request.get_json()
     time = data['time'].replace('T',' ')
     if datetime.strptime(time,'%Y-%m-%d %H:%M')<datetime.now():
-        return jsonify({'message':'The deadline cannot be in the past!'}),400
+        return jsonify({'message':'The interview cannot be in the past!'}),400
     from tasks import send_interview_mail
     data={
         'student_email':email,
@@ -510,6 +521,7 @@ def interview(email,a_id):
 
 @app.route('/api/company/view/<int:id>',methods=['GET'])
 @jwt_required()
+@cache.memoize(timeout=60)
 def company_view_student_profile(id):
     if get_jwt().get('role')!='company':
         return jsonify({'message':'Company access required'}),400
@@ -631,7 +643,7 @@ def search_drive(c):
         )
         .all()
     )
-    drives = all_drives.query.filter_by(drive_status='approved').all()
+    drives = [drive for drive in all_drives if drive.drive_status=='approved']
     data=[]
     for drive in drives:
         d = {

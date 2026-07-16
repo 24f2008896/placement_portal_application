@@ -54,7 +54,6 @@
         <table>
           <thead>
             <th>Drive ID</th>
-            <th>Company ID</th>
             <th>Job Title</th>
             <th>Job Description</th>
             <th>Job Location</th>
@@ -69,7 +68,6 @@
       <tbody>
       <tr v-for="drive in data" :key="drive.drive_id">
         <td>{{ drive.drive_id }}</td>
-        <td>{{ drive.company }}</td>
         <td>{{ drive.job_title }}</td>
         <td>{{ drive.job_description }}</td>
         <td>{{ drive.job_location }}</td>

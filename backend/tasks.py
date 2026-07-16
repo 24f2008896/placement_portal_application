@@ -56,8 +56,8 @@ def send_monthly_report():
         })
     drives = PlacementDrive.query.all()
     n_drives = sum(1 for drive in drives)
-    n_applied = sum(1 for application in applications if application.application_status=='applied')
-    n_selected = sum(1 for application in applications if application.application_status=='selected')
+    n_applied = sum(1 for application in applications)
+    n_selected = sum(1 for p in Placement.query.all())
     data = [n_drives,n_applied,n_selected]
     html = render_template('monthly_report.html',applications=applications_data,data = data)
     send_email(admin.email,"Monthly Report",html,content='html')
@@ -68,8 +68,9 @@ def send_daily_remainder():
     active_drives = PlacementDrive.query.filter_by(drive_status='approved').all()
     students = Student.query.filter_by(student_status='active').all()
     for drive in active_drives:
-        for student in students:
-            send_email(student.student_email,"Daily Remainder",f"Dear {student.student_name}, There is an ongoing drive for the position of - {drive.job_title}, hosted by the company - {drive.company.company_name}. The deadline is on - {drive.application_deadline}. Do Apply, if interested")
+        if drive.company.company_status=='approved':
+            for student in students:
+                send_email(student.student_email,"Daily Remainder",f"Dear {student.student_name}, There is an ongoing drive for the position of - {drive.job_title}, hosted by the company - {drive.company.company_name}. The deadline is on - {drive.application_deadline}. Do Apply, if interested")
     return "Daily remainder of each active drive sent to each active student"
 
 @celery_app.task
@@ -158,6 +159,9 @@ def close_expired_drives():
     for drive in expired_drives:
         drive.drive_status = 'closed'
     db.session.commit()
-    from app import cache
-    cache.delete('company_get_drives') 
+    from app import cache,company_get_drives,student_get_drives,search_drive
+    cache.delete_memoized(company_get_drives) 
+    cache.delete('get_drives')
+    cache.delete_memoized(student_get_drives)
+    cache.delete_memoized(search_drive)
     return "Closed expired drives"

@@ -33,8 +33,16 @@
         <td>{{ drive.required_graduation_year }}</td>
         <td>{{ drive.application_deadline }}</td>
         <td>{{ drive.drive_status }}</td>
+        <div v-if="drive.company_status!='approved'">
+          <td>Company Rejected</td>
+        </div>
+        <div v-else-if="drive.drive_status=='closed'">
+          <td>Drive Closed</td>
+        </div>
+        <div v-else>
         <td><button @click="update_drive(drive.drive_id,'approved')" v-if="drive.drive_status!='approved'">Approve</button>
         <button v-else @click="update_drive(drive.drive_id,'rejected')">Reject</button></td>
+        </div>
       </tr>
       <tr v-if="data.length===0">
         <td colspan="8" style="text-align: center; color: #888; padding: 15px;">No Placement Drives of approved companies found</td>
