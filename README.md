@@ -4,6 +4,12 @@
 Welcome to my Placement Management project setup guide. Follow these instructions step-by-step to start all backend services, task queues, caches, the frontend interface, and the mail testing server.
 
 ---
+## 🎥 Video Walkthrough
+
+[video](https://youtu.be/4GQXumLoEJs)
+
+---
+
 
 ## 🛠️ Prerequisites
 
