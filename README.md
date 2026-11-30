@@ -9,7 +9,7 @@ Welcome to my Placement Management project setup guide. Follow these instruction
 
 Ensure you have the following installed on your machine before starting:
 * **Python 3.10+**
-* **Vue.js(v18+) & npm**
+* **Vue.js & npm**
 * **Redis Server** (Local installation or Docker)
 * **Mailpit** (SMTP testing tool)
 
